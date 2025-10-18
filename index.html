@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>حساب سعة تخزين كاميرات المراقبة</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      direction: rtl;
+      text-align: right;
+      margin: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 10px;
+      background: #f5f5f5;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>حساب سعة تخزين كاميرات المراقبة</h2>
+
+    <label for="numCams">عدد الكاميرات:</label>
+    <input type="number" id="numCams" min="1" value="1">
+
+    <label for="resolution">دقة كل كاميرا:</label>
+    <select id="resolution">
+      <option value="2">2 MP</option>
+      <option value="4">4 MP</option>
+      <option value="8">8 MP</option>
+    </select>
+
+    <label for="days">عدد الأيام المطلوب التخزين فيها:</label>
+    <input type="number" id="days" min="1" value="1">
+
+    <button id="calcBtn">احسب السعة المطلوبة</button>
+
+    <div class="result" id="resultArea">
+      أدخل البيانات ثم اضغط "احسب السعة المطلوبة".
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('calcBtn').addEventListener('click', function(){
+      const numCams = parseInt(document.getElementById('numCams').value, 10);
+      const resolution = parseInt(document.getElementById('resolution').value, 10);
+      const days = parseInt(document.getElementById('days').value, 10);
+
+      if (!numCams || numCams < 1 || !days || days < 1) {
+        alert('يرجى إدخال عدد صحيح أكبر من صفر للكاميرات والأيام.');
+        return;
+      }
+
+      // تقدير استهلاك يومي لكل كاميرا حسب الدقة – هذه قيم تقريبية تعتمد على ترميز H.265
+      let dailyGB;
+      if (resolution === 2) {
+        dailyGB = 20;   // لكل 2MP كاميرا تقريباً 20 جيجا/يوم
+      } else if (resolution === 4) {
+        dailyGB = 40;   // لكل 4MP تقريباً 40 جيجا/يوم
+      } else if (resolution === 8) {
+        dailyGB = 80;   // لكل 8MP تقريباً 80 جيجا/يوم
+      } else {
+        dailyGB = 40;
+      }
+
+      const totalGB = numCams * dailyGB * days;
+      const totalTB = (totalGB / 1024).toFixed(2);
+
+      document.getElementById('resultArea').innerHTML =
+        `عدد الكاميرات: ${numCams}<br>` +
+        `الدقة المختارة: ${resolution} MP<br>` +
+        `عدد الأيام المطلوبة: ${days}<br>` +
+        `<strong>السعة المطلوبة تقريباً: ${totalGB.toLocaleString()} GB ≈ ${totalTB} TB</strong>`;
+    });
+  </script>
+</body>
+</html>
